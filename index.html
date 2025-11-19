@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<title>Fake Typing — Full Width Edition</title>
+
+<style>
+  body {
+    margin: 0;
+    padding: 40px;
+    background: #ffffff;
+    color: #000000;
+    font-family: Arial, sans-serif;
+    font-size: 36px;
+    line-height: 1.8;
+    display: flex;
+    justify-content: center;
+  }
+
+  textarea {
+    width: 90vw; /* ממלא את רוב רוחב המסך */
+    max-width: 1600px; /* למנוע שהטקסט יהיה רחב מדי על מסכים גדולים */
+    height: 450px;
+    border: 2px solid #000;
+    outline: none;
+    font-size: 40px;
+    padding: 25px;
+    resize: none;
+    background: #ffffff;
+    color: #000000;
+    font-family: Arial, sans-serif;
+    box-sizing: border-box;
+    overflow-y: auto;
+  }
+
+  button {
+    margin-top: 30px;
+    padding: 25px 60px;
+    font-size: 40px;
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    border: 2px solid #000000;
+    background: #ffffff;
+    color: #000000;
+    display: block;
+  }
+
+  .hidden { display: none; }
+
+  .centered {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<div class="centered">
+
+  <!-- שלב ראשון -->
+  <div id="step1">
+    <textarea id="source" placeholder="הקלד כאן"></textarea>
+    <button id="go">יחביבי</button>
+  </div>
+
+  <!-- שלב שני -->
+  <div id="step2" class="hidden">
+    <textarea id="fake" placeholder="הקלד כאן"></textarea>
+    <button id="back">חזור</button>
+  </div>
+
+</div>
+
+<script>
+  const source = document.getElementById('source');
+  const fake = document.getElementById('fake');
+  const step1 = document.getElementById('step1');
+  const step2 = document.getElementById('step2');
+  const goBtn = document.getElementById('go');
+  const backBtn = document.getElementById('back');
+
+  let index = 0;
+
+  goBtn.addEventListener('click', () => {
+    fake.value = "";
+    index = 0;
+    step1.classList.add("hidden");
+    step2.classList.remove("hidden");
+    fake.focus();
+  });
+
+  backBtn.addEventListener('click', () => {
+    step2.classList.add("hidden");
+    step1.classList.remove("hidden");
+    source.focus();
+  });
+
+  fake.addEventListener('keydown', function(e) {
+
+    const ignore = [
+      "Shift","Control","Alt","Meta","CapsLock",
+      "ArrowLeft","ArrowRight","ArrowUp","ArrowDown",
+      "Tab","Escape","PageUp","PageDown","Home","End"
+    ];
+
+    if (e.key === "Backspace" || e.key === "Delete") {
+      e.preventDefault();
+      fake.value = fake.value.slice(0, -1);
+      index = Math.max(0, index - 1);
+      return;
+    }
+
+    if (ignore.includes(e.key)) return;
+
+    e.preventDefault();
+
+    const text = source.value;
+
+    if (index < text.length) {
+      fake.value += text[index];
+      index++;
+    }
+  });
+
+  source.addEventListener('input', () => index = 0);
+</script>
+
+</body>
+</html>
